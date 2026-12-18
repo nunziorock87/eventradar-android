@@ -2,6 +2,8 @@ name: Compila EventRadar APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'catalog.json'
   workflow_dispatch:
 permissions:
   contents: read

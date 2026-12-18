@@ -58,14 +58,14 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                if (url.startsWith("file:///android_asset/")) {
+                if (url.equals("file:///android_asset/index.html")) {
                     pageReady = true;
                     if (pendingShare != null) { consumeShare(pendingShare); pendingShare = null; }
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri uri = req.getUrl();
-                if ("file".equals(uri.getScheme())) return false;
+                if ("file".equals(uri.getScheme())) return !uri.toString().startsWith("file:///android_asset/");
                 openExternal(uri.toString());
                 return true;
             }
@@ -156,6 +156,31 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public void refreshCatalog() {
+            network.execute(() -> {
+                HttpURLConnection c = null;
+                try {
+                    URL u = new URL("https://raw.githubusercontent.com/nunziorock87/eventradar-android/main/catalog.json");
+                    c = (HttpURLConnection) u.openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(15000);
+                    c.setRequestProperty("Accept", "application/json");
+                    c.setUseCaches(false);
+                    if (c.getResponseCode()!=200) throw new Exception("HTTP "+c.getResponseCode());
+                    StringBuilder response = new StringBuilder();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                        char[] buffer = new char[4096]; int n;
+                        while ((n=reader.read(buffer))!=-1) {
+                            response.append(buffer,0,n);
+                            if(response.length()>2500000) throw new Exception("Catalogo troppo grande");
+                        }
+                    }
+                    JSONObject root = new JSONObject(response.toString());
+                    if(root.optJSONArray("events")==null) throw new Exception("Dati non validi");
+                    post("receiveCatalog",root.toString());
+                } catch (Exception ex) { post("catalogError",ex.getMessage()==null?"rete non disponibile":ex.getMessage()); }
+                finally { if(c!=null)c.disconnect(); }
+            });
+        }
         @JavascriptInterface public void requestLocation() { runOnUiThread(MainActivity.this::locate); }
         @JavascriptInterface public void pickImage() {
             runOnUiThread(() -> {

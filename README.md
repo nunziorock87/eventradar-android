@@ -1,4 +1,4 @@
-# EventRadar Android 0.4
+# EventRadar Android 0.5
 
 Applicazione Android gratuita per consultare eventi geolocalizzati e importare post e locandine social **condivisi volontariamente** dall'utente. **Non** accede automaticamente ai feed privati dei social o alle loro API senza autorizzazione.
 
@@ -39,3 +39,7 @@ Il progetto non richiede username/password social. La condivisione è avviata da
 ## Stato di verifica
 
 Sorgenti predisposti, da compilare e collaudare su Android. Un APK già compilato non è incluso nell'archivio sorgente.
+
+## Catalogo pubblico 0.5
+
+Il file `catalog.json` contiene eventi verificati da fonti pubbliche indicizzate, salvati come dati brevi con link originali, data e coordinate cittadine indicative. L’app aggiorna il catalogo all’apertura e tramite il pulsante Aggiorna eventi; conserva una copia locale e mostra i risultati per GPS/località, raggio e periodo. La ricerca pubblica programmata viene svolta all’esterno dell’APK; i feed social non sono interrogabili direttamente senza permessi. Il catalogo di partenza copre le aree Pesaro e Legnago e non pretende di essere esaustivo. Gli aggiornamenti al solo catalog.json non ricompilano l’app.
